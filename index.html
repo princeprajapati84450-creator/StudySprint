@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StudySprint</title>
+<style>body{font:16px system-ui;background:#f1f5f9;color:#172033;max-width:650px;margin:35px auto;padding:16px}h1{color:#2563eb}input,button{font:inherit;padding:10px;border:1px solid #94a3b8;border-radius:8px}button{cursor:pointer;background:#2563eb;color:white}li{background:white;margin:8px 0;padding:12px;border-radius:8px;display:flex;gap:10px;align-items:center}li span{flex:1}ul{padding:0;list-style:none}.done{text-decoration:line-through;color:#64748b}progress{width:100%}</style>
+<h1>StudySprint</h1><p>A simple offline study task planner.</p>
+<form id="form"><label for="task">Study task</label><br><input id="task" required maxlength="120" placeholder="e.g. Revise calculus"><button>Add</button></form>
+<p id="status" aria-live="polite"></p><progress id="progress" max="1" value="0"></progress><ul id="list"></ul>
+<script>
+let tasks=[];try{tasks=JSON.parse(localStorage.getItem('studysprint')||'[]');if(!Array.isArray(tasks))tasks=[]}catch{}
+const list=document.querySelector('#list');
+function render(){list.replaceChildren();tasks.forEach((t,i)=>{const li=document.createElement('li'),c=document.createElement('input'),s=document.createElement('span'),b=document.createElement('button');c.type='checkbox';c.checked=t.done;c.setAttribute('aria-label','Complete '+t.name);c.onchange=()=>{t.done=c.checked;render()};s.textContent=t.name;if(t.done)s.className='done';b.textContent='Delete';b.onclick=()=>{tasks.splice(i,1);render()};li.append(c,s,b);list.append(li)});const n=tasks.filter(t=>t.done).length;document.querySelector('#status').textContent=n+' of '+tasks.length+' tasks completed';document.querySelector('#progress').max=tasks.length||1;document.querySelector('#progress').value=n;try{localStorage.setItem('studysprint',JSON.stringify(tasks))}catch{}}
+document.querySelector('#form').onsubmit=e=>{e.preventDefault();const input=document.querySelector('#task');const name=input.value.trim();if(name){tasks.push({name,done:false});input.value='';render()}};render();
+</script></html>
